@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Nomina Codex Symbol Trainer</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    :root {
+      --bg: #0F172A;
+      --card-bg: #1E293B;
+      --accent: #38BDF8;
+      --symbol-color: #F43F5E;
+      --text: #F8FAFC;
+    }
+    body {
+      margin: 0; padding: 0; background-color: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text); display: flex; flex-direction: column;
+      align-items: center; justify-content: center; min-height: 100vh;
+      overflow: hidden; user-select: none;
+    }
+    #game-container {
+      width: 90vw; max-width: 420px; height: 85vh;
+      background: var(--card-bg); border-radius: 24px;
+      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.5);
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: space-between; padding: 24px; box-sizing: border-box;
+      position: relative;
+    }
+    .phase-title { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: var(--accent); font-weight: bold; }
+    #timer-bar { width: 100%; height: 6px; background: #334155; border-radius: 3px; overflow: hidden; }
+    #timer-fill { width: 100%; height: 100%; background: var(--accent); transition: width 0.1s linear; }
+    #display-area { flex-grow: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; margin: 15px 0; min-height: 50%; }
+    #target-image { width: 180px; height: 180px; border-radius: 50%; object-fit: cover; border: 4px solid #334155; }
+    #target-name { font-size: 26px; font-weight: 800; margin-top: 10px; text-align: center; }
+    #symbol-badge { font-size: 16px; font-weight: 700; background: var(--symbol-color); color: white; padding: 6px 14px; border-radius: 20px; margin-top: 8px; text-transform: uppercase; letter-spacing: 1px;}
+    #rasp-instructions { font-size: 14px; color: #94A3B8; text-align: center; max-width: 90%; line-height: 1.5; margin-top: 10px; }
+    
+    input[type="text"] {
+      width: 85%; padding: 14px; border-radius: 12px; border: 2px solid #334155;
+      background: #0F172A; color: white; font-size: 17px; text-align: center; outline: none;
+    }
+    input[type="text"]:focus { border-color: var(--accent); }
+    
+    #choices-container { display: none; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; margin-top: 10px; }
+    .choice-btn { padding: 12px 6px; background: #0F172A; border: 2px solid #334155; color: #F3F4F6; border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer; text-align: center; }
+    .choice-btn:active { background: var(--accent); color: #0F172A; }
+
+    .btn { width: 85%; padding: 16px; border-radius: 14px; border: none; background: var(--accent); color: #0F172A; font-size: 16px; font-weight: bold; cursor: pointer; margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+
+<div id="game-container">
+  <div class="phase-title" id="phase-label">Loading Codex...</div>
+  <div id="timer-bar"><div id="timer-fill"></div></div>
+
+  <div id="display-area">
+    <img id="target-image" src="" alt="Neural Profile" style="display:none;" onload="this.style.opacity='1';">
+    <div id="target-name"></div>
+    <div id="symbol-badge" style="display:none;"></div>
+    <div id="rasp-instructions">Configuring system matrices...</div>
+    
+    <div id="input-container" style="display:none; width:100%; text-align:center; margin-top:15px;">
+      <input type="text" id="recall-input" placeholder="Type..." autocomplete="off">
+    </div>
+    <div id="choices-container"></div>
+  </div>
+
+  <button class="btn" id="action-btn" onclick="advanceStep()" style="display:none;">Next</button>
+</div>
+
+<script>
+  // Expanded dynamic data array incorporating the exact symbol assignment criteria
+  const symbolCodexM = [
+    { name: "Liam", symbol: "Lime Pie" }, { name: "Noah", symbol: "Wooden Ark" }, { name: "Oliver", symbol: "Olive Branch" }, { name: "Elijah", symbol: "Lightning Bolt" }, { name: "James", symbol: "Jam Jar" },
+    { name: "William", symbol: "Iron Quill" }, { name: "Benjamin", symbol: "One-Dollar Bill" }, { name: "Lucas", symbol: "Laser Pointer" }, { name: "Henry", symbol: "Golden Crown" }, { name: "Alexander", symbol: "Gladiator Helmet" },
+    { name: "Caleb", symbol: "Steel Cable" }, { name: "Silas", symbol: "Silencer Pistol" }, { name: "Felix", symbol: "Black Cat" }, { name: "Victor", symbol: "V-Trophy" }, { name: "Marcus", symbol: "Red Marker" }
+  ];
+  const symbolCodexF = [
+    { name: "Olivia", symbol: "Green Olive" }, { name: "Emma", symbol: "Giant Emerald" }, { name: "Charlotte", symbol: "Spiderweb" }, { name: "Sophia", symbol: "Bar of Soap" }, { name: "Ava", symbol: "Aviation Goggles" },
+    { name: "Isabella", symbol: "Ice Bell" }, { name: "Mia", symbol: "Mirror" }, { name: "Evelyn", symbol: "Ivy Vine" }, { name: "Harper", symbol: "Musical Harp" }, { name: "Luna", symbol: "Crescent Moon" },
+    { name: "Hazel", symbol: "Witch Broom" }, { name: "Maya", symbol: "Mayan Pyramid" }, { name: "Nina", symbol: "Neon Sign" }, { name: "Zara", symbol: "Safari Zebra" }, { name: "Chloe", symbol: "Clover Leaf" }
+  ];
+
+  let mockDatabase = [];
+  let currentCard = null;
+  let lastCardId = null;
+  let phase = 1; 
+  let timerInterval;
+  let customUserScene = "";
+  let currentCodeRaw = "";
+  let expectedReverseCode = "";
+
+  function generateMnemonicDatabase() {
+    mockDatabase = [];
+    let idCounter = 1;
+    for(let i=0; i<30; i++) {
+      let isMale = i % 2 === 0;
+      let dataset = isMale ? symbolCodexM : symbolCodexF;
+      let metadata = dataset[Math.floor(Math.random() * dataset.length)];
+      let portraitUrl = `https://randomuser.me/api/portraits/${isMale ? 'men' : 'women'}/${i}.jpg`;
+      
+      mockDatabase.push({
+        id: idCounter++,
+        name: metadata.name,
+        symbol: metadata.symbol,
+        img: portraitUrl
+      });
+    }
+  }
+
+  function initSession() {
+    if(mockDatabase.length === 0) generateMnemonicDatabase();
+    let pool = mockDatabase.filter(c => c.id !== lastCardId);
+    currentCard = pool[Math.floor(Math.random() * pool.length)];
+    lastCardId = currentCard.id;
+    customUserScene = "";
+    startPhase1();
+  }
+
+  function startTimer(durationMs, callback) {
+    clearInterval(timerInterval);
+    let elapsed = 0;
+    const bar = document.getElementById('timer-fill');
+    timerInterval = setInterval(() => {
+      elapsed += 100;
+      let percent = 100 - ((elapsed / durationMs) * 100);
+      bar.style.width = Math.max(percent, 0) + '%';
+      if (elapsed >= durationMs) {
+        clearInterval(timerInterval);
+        callback();
+      }
+    }, 100);
+  }
+
+  // Phase 1: Symbol Injection & Scene Synthesis
+  function startPhase1() {
+    phase = 1;
+    document.getElementById('input-container').style.style = "none";
+    document.getElementById('choices-container').style.display = "none";
+    document.getElementById('symbol-badge').style.display = "block";
+    document.getElementById('phase-label').innerText = "Phase 1: Symbol Injection";
+    
+    const targetImg = document.getElementById('target-image');
+    targetImg.style.opacity = "0"; targetImg.src = currentCard.img; targetImg.style.display = "block";
+    
+    document.getElementById('target-name').innerText = currentCard.name;
+    document.getElementById('symbol-badge').innerText = `SYMBOL PEG: ${currentCard.symbol}`;
+    document.getElementById('rasp-instructions').innerHTML = `This person's name codifies permanently to the symbol above.<br><br>Scan their physical attributes and create a scene linking them.`;
+    document.getElementById('action-btn').innerText = "Lock Scene Schema";
+    document.getElementById('action-btn').style.display = "block";
+  }
+
+  // Phase 1B: Input scene composition to log to memory tracking instances
+  function startPhase1B() {
+    phase = 15;
+    document.getElementById('action-btn').style.display = "none";
+    document.getElementById('input-container').style.display = "block";
+    document.getElementById('phase-label').innerText = "Log Action Script";
+    document.getElementById('rasp-instructions').innerHTML = `Type out the interactive connection scene you synthesized:<br><i>e.g., "${currentCard.name} is biting a sour, wet ${currentCard.symbol}."</i>`;
+    
+    const input = document.getElementById('recall-input');
+    input.placeholder = "Enter interactive script..."; input.value = ""; input.focus();
+  }
+
+  function generate8ElementCode() {
+    const pool = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let arr = []; for(let i=0; i<8; i++) arr.push(pool.charAt(Math.floor(Math.random() * pool.length)));
+    currentCodeRaw = arr.join('');
+    expectedReverseCode = arr.reverse().join('');
+  }
+
+  // Phase 2: Active Flash Interrupter Setup
+  function startPhase2Flash() {
+    phase = 21;
+    document.getElementById('target-image').style.display = "none";
+    document.getElementById('target-name').innerText = "";
+    document.getElementById('symbol-badge').style.display = "none";
+    document.getElementById('input-container').style.display = "none";
+    document.getElementById('phase-label').innerText = "Phase 2A: Buffer Destructor";
+    
+    generate8ElementCode();
+    document.getElementById('rasp-instructions').innerHTML = `Memorize this code instantly:<br><br><b style="font-size:38px; color:white; letter-spacing:4px;">${currentCodeRaw.split('').join(' ')}</b>`;
+    
+    startTimer(4500, startPhase2Choices); // 4.5s visibility window
+  }
+
+  function startPhase2Choices() {
+    phase = 22;
+    document.getElementById('phase-label').innerText = "Phase 2B: Matrix Verification";
+    document.getElementById('rasp-instructions').innerText = "Select the exact code configuration reversed:";
+    
+    const container = document.getElementById('choices-container');
+    container.innerHTML = ""; container.style.display = "grid";
+    
+    let variants = [expectedReverseCode];
+    while(variants.length < 6) {
+      let mut = expectedReverseCode.split('');
+      let idx = Math.floor(Math.random() * 7);
+      let tmp = mut[idx]; mut[idx] = mut[idx+1]; mut[idx+1] = tmp; // Permute elements
+      let res = mut.join('');
+      if(!variants.includes(res)) variants.push(res);
+    }
+    variants.sort(() => Math.random() - 0.5);
+
+    variants.forEach(c => {
+      let b = document.createElement('button'); b.className = "choice-btn"; b.innerText = c;
+      b.onclick = () => {
+        if(c === expectedReverseCode) { container.style.display = "none"; startPhase3Recall(); }
+        else { initSession(); } // Reset cycle upon incorrect matching tracking metrics
+      };
+      container.appendChild(b);
+    });
+    
+    startTimer(12000, () => { container.style.display = "none"; initSession(); });
+  }
+
+  // Phase 3: Final Decoded Retrieval
+  function startPhase3Recall() {
+    phase = 3;
+    document.getElementById('target-image').style.display = "block";
+    document.getElementById('phase-label').innerText = "Phase 3: Deep Retrieval Test";
+    document.getElementById('rasp-instructions').innerHTML = `Decode this identity completely from memory.<br><br><i>Recall Tip: Pull up your visual scene script: <b>"${customUserScene}"</b></i>`;
+    document.getElementById('input-container').style.display = "block";
+    
+    const input = document.getElementById('recall-input');
+    input.placeholder = "Enter name..."; input.value = ""; input.focus();
+  }
+
+  function evaluateIdentityMatch(attemptedString) {
+    document.getElementById('input-container').style.display = "none";
+    const targetLower = currentCard.name.toLowerCase();
+    
+    if(attemptedString.trim().toLowerCase() === targetLower) {
+      document.getElementById('target-name').innerText = currentCard.name;
+      document.getElementById('symbol-badge').innerText = `PEG RECONCILED`;
+      document.getElementById('symbol-badge').style.display = "block";
+      document.getElementById('phase-label').innerText = "Synaptic Link Solidified";
+      document.getElementById('rasp-instructions').innerHTML = `Perfect decode tracking.<br>Identity: <b>${currentCard.name}</b><br>Symbol Peg: <b>${currentCard.symbol}</b>`;
+      startTimer(4000, initSession);
+    } else {
+      phase = 5; // Error Correction Phase
+      document.getElementById('target-name').innerText = currentCard.name;
+      document.getElementById('symbol-badge').innerText = `CORRECT PEG: ${currentCard.symbol}`;
+      document.getElementById('symbol-badge').style.display = "block";
+      document.getElementById('phase-label').innerText = "Link Broken";
+      document.getElementById('rasp-instructions').innerHTML = `You typed: <span style="color:#EF4444;">"${attemptedString || "Timeout"}"</span>.<br><br>The correct name target was <b>${currentCard.name}</b>.<br>Your logged link scene was: <b>"${customUserScene}"</b>.<br><br>Re-visualize the scene before continuing.`;
+      document.getElementById('action-btn').innerText = "Continue Training";
+      document.getElementById('action-btn').style.display = "block";
+    }
+  }
+
+  function advanceStep() {
+    if(phase === 1) startPhase1B();
+    else if(phase === 5) initSession();
+  }
+
+  document.getElementById('recall-input').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+      this.blur();
+      const val = this.value.trim();
+      if(phase === 15) {
+        if(val.length > 2) { customUserScene = val; startPhase2Flash(); }
+      } else if(phase === 3) {
+        evaluateIdentityMatch(val);
+      }
+    }
+  });
+
+  window.onload = initSession;
+</script>
+</body>
+</html>
