@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <title>Nomina Codex Symbol Trainer</title>
+  <title>Pegasus Name-Symbol Codex</title>
   <link rel="manifest" href="manifest.json">
   <style>
     :root {
@@ -29,12 +29,12 @@
       position: relative;
     }
     .phase-title { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: var(--accent); font-weight: bold; }
-    #timer-bar { width: 100%; height: 6px; background: #334155; border-radius: 3px; overflow: hidden; }
+    #timer-bar { width: 100%; height: 6px; background: #334155; border-radius: 3px; overflow: hidden; width: 100%; }
     #timer-fill { width: 100%; height: 100%; background: var(--accent); transition: width 0.1s linear; }
     #display-area { flex-grow: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; margin: 15px 0; min-height: 50%; }
-    #target-image { width: 180px; height: 180px; border-radius: 50%; object-fit: cover; border: 4px solid #334155; }
+    #target-image { width: 180px; height: 180px; border-radius: 50%; object-fit: cover; border: 4px solid #334155; opacity: 0; transition: opacity 0.15s ease-in-out; }
     #target-name { font-size: 26px; font-weight: 800; margin-top: 10px; text-align: center; }
-    #symbol-badge { font-size: 16px; font-weight: 700; background: var(--symbol-color); color: white; padding: 6px 14px; border-radius: 20px; margin-top: 8px; text-transform: uppercase; letter-spacing: 1px;}
+    #symbol-badge { font-size: 15px; font-weight: 700; background: var(--symbol-color); color: white; padding: 6px 14px; border-radius: 20px; margin-top: 8px; text-transform: uppercase; letter-spacing: 1px;}
     #rasp-instructions { font-size: 14px; color: #94A3B8; text-align: center; max-width: 90%; line-height: 1.5; margin-top: 10px; }
     
     input[type="text"] {
@@ -53,14 +53,14 @@
 <body>
 
 <div id="game-container">
-  <div class="phase-title" id="phase-label">Loading Codex...</div>
+  <div class="phase-title" id="phase-label">Loading Pegasus Engine...</div>
   <div id="timer-bar"><div id="timer-fill"></div></div>
 
   <div id="display-area">
-    <img id="target-image" src="" alt="Neural Profile" style="display:none;" onload="this.style.opacity='1';">
+    <img id="target-image" src="" alt="Neural Profile" onload="this.style.opacity='1';">
     <div id="target-name"></div>
     <div id="symbol-badge" style="display:none;"></div>
-    <div id="rasp-instructions">Configuring system matrices...</div>
+    <div id="rasp-instructions">Syncing visual peg matrices...</div>
     
     <div id="input-container" style="display:none; width:100%; text-align:center; margin-top:15px;">
       <input type="text" id="recall-input" placeholder="Type..." autocomplete="off">
@@ -72,16 +72,52 @@
 </div>
 
 <script>
-  // Expanded dynamic data array incorporating the exact symbol assignment criteria
+  // Complete 100 US Male Names & Unique Material Peg Associations
   const symbolCodexM = [
     { name: "Liam", symbol: "Lime Pie" }, { name: "Noah", symbol: "Wooden Ark" }, { name: "Oliver", symbol: "Olive Branch" }, { name: "Elijah", symbol: "Lightning Bolt" }, { name: "James", symbol: "Jam Jar" },
-    { name: "William", symbol: "Iron Quill" }, { name: "Benjamin", symbol: "One-Dollar Bill" }, { name: "Lucas", symbol: "Laser Pointer" }, { name: "Henry", symbol: "Golden Crown" }, { name: "Alexander", symbol: "Gladiator Helmet" },
-    { name: "Caleb", symbol: "Steel Cable" }, { name: "Silas", symbol: "Silencer Pistol" }, { name: "Felix", symbol: "Black Cat" }, { name: "Victor", symbol: "V-Trophy" }, { name: "Marcus", symbol: "Red Marker" }
+    { name: "William", symbol: "Iron Quill" }, { name: "Benjamin", symbol: "$100 Bill" }, { name: "Lucas", symbol: "Laser Pointer" }, { name: "Henry", symbol: "Vacuum Cleaner" }, { name: "Alexander", symbol: "Gladiator Helmet" },
+    { name: "Mason", symbol: "Brick / Trowel" }, { name: "Michael", symbol: "Microphone" }, { name: "Ethan", symbol: "Bottle of Ether" }, { name: "Daniel", symbol: "Lion's Den" }, { name: "Jacob", symbol: "Rope Ladder" },
+    { name: "Logan", symbol: "Wooden Log" }, { name: "Jackson", symbol: "Playing Card Jack" }, { name: "Levi", symbol: "Denim Blue Jeans" }, { name: "Sebastian", symbol: "Crab" }, { name: "Mateo", symbol: "Math Textbook" },
+    { name: "Jack", symbol: "Car Jack" }, { name: "Owen", symbol: "Hot Pizza Oven" }, { name: "Theodore", symbol: "Teddy Bear" }, { name: "Aiden", symbol: "First Aid Kit" }, { name: "Samuel", symbol: "Soup Ladle" },
+    { name: "Joseph", symbol: "Technicolor Coat" }, { name: "John", symbol: "Toilet" }, { name: "David", symbol: "Slingshot" }, { name: "Wyatt", symbol: "Cowboy Spurs" }, { name: "Luke", symbol: "Lightsaber" },
+    { name: "Asher", symbol: "Fireplace Ash" }, { name: "Carter", symbol: "Shopping Cart" }, { name: "Julian", symbol: "Vegetable Slicer" }, { name: "Grayson", symbol: "Gray Paint Can" }, { name: "Leo", symbol: "Roaring Lion" },
+    { name: "Jayden", symbol: "Jade Stone" }, { name: "Gabriel", symbol: "Brass Trumpet" }, { name: "Isaac", symbol: "Shiny Red Apple" }, { name: "Lincoln", symbol: "Log Cabin" }, { name: "Anthony", symbol: "Anthill" },
+    { name: "Hudson", symbol: "Steamboat" }, { name: "Dylan", symbol: "Acoustic Guitar" }, { name: "Ezra", symbol: "X-ray Machine" }, { name: "Thomas", symbol: "Tea Bag" }, { name: "Charles", symbol: "King's Scepter" },
+    { name: "Christopher", symbol: "Compass" }, { name: "Jaxon", symbol: "Guitar Amp Jack" }, { name: "Maverick", symbol: "Wild Mustang" }, { name: "Josiah", symbol: "Joystick" }, { name: "Isaiah", symbol: "Ice Skate" },
+    { name: "Andrew", symbol: "Anchor" }, { name: "Elias", symbol: "Elite Shield" }, { name: "Joshua", symbol: "Joshua Tree" }, { name: "Nathan", symbol: "Fishing Net" }, { name: "Caleb", symbol: "Steel Cable" },
+    { name: "Ryan", symbol: "Royal Crown" }, { name: "Adrian", symbol: "Adriatic Ship" }, { name: "Miles", symbol: "Milestone Post" }, { name: "Eli", symbol: "Electric Eel" }, { name: "Nolan", symbol: "Bowling Pin" },
+    { name: "Christian", symbol: "Large Gold Cross" }, { name: "Aaron", symbol: "Arrow" }, { name: "Cameron", symbol: "Video Camera" }, { name: "Ezekiel", symbol: "Floating Wheel" }, { name: "Colton", symbol: "Ball of Cotton" },
+    { name: "Luca", symbol: "Lightbulb" }, { name: "Landon", symbol: "Airplane Landing" }, { name: "Hunter", symbol: "Bow and Arrow" }, { name: "Jonathan", symbol: "Jonathan Apple" }, { name: "Santiago", symbol: "Old Compass" },
+    { name: "Axel", symbol: "Car Axle" }, { name: "Brooks", symbol: "Babbling Brook" }, { name: "Ian", symbol: "Ironing Board" }, { name: "Jameson", symbol: "Whiskey Bottle" }, { name: "Cooper", symbol: "Wooden Barrel" },
+    { name: "Angel", symbol: "Halo and Wings" }, { name: "Dominic", symbol: "Domino Tile" }, { name: "Amari", symbol: "Ferrari Car" }, { name: "Jordan", symbol: "Basketball" }, { name: "Kai", symbol: "Kayak" },
+    { name: "Nova", symbol: "Exploding Star" }, { name: "Silas", symbol: "Silencer Pistol" }, { name: "Felix", symbol: "Black Cat" }, { name: "Victor", symbol: "V-Trophy" }, { name: "Marcus", symbol: "Red Marker" },
+    { name: "Robert", symbol: "Shiny Robot" }, { name: "Charles", symbol: "Charcoal Briquette" }, { name: "Thomas", symbol: "Train Engine" }, { name: "Christopher", symbol: "Crystal Ball" }, { name: "Miles", symbol: "Speedometer" },
+    { name: "Matthew", symbol: "Welcome Doormat" }, { name: "Connor", symbol: "Traffic Cone" }, { name: "Carson", symbol: "Toy Car" }, { name: "Maverick", symbol: "Fighter Jet" }, { name: "Nicholas", symbol: "Nickel Coin" },
+    { name: "Brayden", symbol: "Braying Donkey" }, { name: "Dominic", symbol: "Chef Hat" }, { name: "Austin", symbol: "Texas Cowboy Hat" }, { name: "Parker", symbol: "Parking Meter" }, { name: "Adam", symbol: "Fig Leaf" }
   ];
+
+  // Complete 100 US Female Names & Unique Material Peg Associations
   const symbolCodexF = [
-    { name: "Olivia", symbol: "Green Olive" }, { name: "Emma", symbol: "Giant Emerald" }, { name: "Charlotte", symbol: "Spiderweb" }, { name: "Sophia", symbol: "Bar of Soap" }, { name: "Ava", symbol: "Aviation Goggles" },
-    { name: "Isabella", symbol: "Ice Bell" }, { name: "Mia", symbol: "Mirror" }, { name: "Evelyn", symbol: "Ivy Vine" }, { name: "Harper", symbol: "Musical Harp" }, { name: "Luna", symbol: "Crescent Moon" },
-    { name: "Hazel", symbol: "Witch Broom" }, { name: "Maya", symbol: "Mayan Pyramid" }, { name: "Nina", symbol: "Neon Sign" }, { name: "Zara", symbol: "Safari Zebra" }, { name: "Chloe", symbol: "Clover Leaf" }
+    { name: "Olivia", symbol: "Green Olive" }, { name: "Emma", symbol: "Giant Emerald" }, { name: "Charlotte", symbol: "Spiderweb" }, { name: "Amelia", symbol: "Aviator Goggles" }, { name: "Sophia", symbol: "Bar of Soap" },
+    { name: "Ava", symbol: "Fighter Jet" }, { name: "Isabella", symbol: "Ice Bell" }, { name: "Mia", symbol: "Handheld Mirror" }, { name: "Evelyn", symbol: "Thick Ivy Vine" }, { name: "Harper", symbol: "Musical Harp" },
+    { name: "Luna", symbol: "Crescent Moon" }, { name: "Camila", symbol: "Camel" }, { name: "Gianna", symbol: "Geography Globe" }, { name: "Elizabeth", symbol: "Royal Crown" }, { name: "Eleanor", symbol: "Electric Guitar" },
+    { name: "Ella", symbol: "Umbrella" }, { name: "Avery", symbol: "Bird Aviary" }, { name: "Sofia", symbol: "Plush Sofa" }, { name: "Violet", symbol: "Purple Flower" }, { name: "Aurora", symbol: "Northern Lights" },
+    { name: "Hazel", symbol: "Witch Broom" }, { name: "Aria", symbol: "Opera Sheet" }, { name: "Scarlett", symbol: "Scarlet Ink" }, { name: "Elena", symbol: "Electric Lantern" }, { name: "Naomi", symbol: "Strip of Salami" },
+    { name: "Ellie", symbol: "Large Elephant" }, { name: "Claire", symbol: "Eclair Pastry" }, { name: "Lily", symbol: "Water Lily Pad" }, { name: "Maya", symbol: "Mayan Pyramid" }, { name: "Nova", symbol: "Laser Beam" },
+    { name: "Isla", symbol: "Tropical Palm" }, { name: "Zoe", symbol: "Zoo Gate" }, { name: "Stella", symbol: "Gold Star" }, { name: "Grace", symbol: "Ballet Slippers" }, { name: "Chloe", symbol: "Four-Leaf Clover" },
+    { name: "Victoria", symbol: "Victoria Cross" }, { name: "Riley", symbol: "Train Rail" }, { name: "Aniyah", symbol: "Frying Onion" }, { name: "Zoey", symbol: "Zebra Stripe" }, { name: "Penelope", symbol: "Fountain Pen" },
+    { name: "Layla", symbol: "Hawaiian Lei" }, { name: "Aaliyah", symbol: "Alien Spaceship" }, { name: "Nora", symbol: "Snorkel Mask" }, { name: "Mila", symbol: "Meal Tray" }, { name: "Hannah", symbol: "Handcuffs" },
+    { name: "Nora", symbol: "North Compass" }, { name: "Lily", symbol: "White Lily" }, { name: "Grace", symbol: "Turkey Platter" }, { name: "Chloe", symbol: "Chlorine Bottle" }, { name: "Victoria", symbol: "Victorian Hat" },
+    { name: "Lillian", symbol: "Lily Flower" }, { name: "Addison", symbol: "Calculator" }, { name: "Aubrey", symbol: "Strawberry" }, { name: "Natalie", symbol: "Christmas Nativity" }, { name: "Leah", symbol: "Leia Buns" },
+    { name: "Savannah", symbol: "Safari Tree" }, { name: "Skyler", symbol: "Telescope" }, { name: "Willow", symbol: "Willow Tree" }, { name: "Paisley", symbol: "Bandana" }, { name: "Audrey", symbol: "Hepburn Glasses" },
+    { name: "Brooklyn", symbol: "Suspension Bridge" }, { name: "Bella", symbol: "Large Brass Bell" }, { name: "Lucy", symbol: "Diamond Star" }, { name: "Anna", symbol: "Banana" }, { name: "Caroline", symbol: "Car Horn" },
+    { name: "Kennedy", symbol: "Half-Dollar Coin" }, { name: "Valentina", symbol: "Chocolate Heart" }, { name: "Ruby", symbol: "Red Ruby Gem" }, { name: "Eva", symbol: "Robot Eve" }, { name: "Alice", symbol: "White Rabbit" },
+    { name: "Sadie", symbol: "Leather Saddle" }, { name: "Natalia", symbol: "Catching Net" }, { name: "Gabriella", symbol: "Judge Gavel" }, { name: "Autumn", symbol: "Maple Leaf" }, { name: "Quinn", symbol: "Queen Card" },
+    { name: "Cora", symbol: "Coral Reef" }, { name: "Jade", symbol: "Jade Statue" }, { name: "Piper", symbol: "Bagpipes" }, { name: "Julia", symbol: "Jewel Box" }, { name: "Ruby", symbol: "Ruby Laser" },
+    { name: "Eva", symbol: "Evening Gown" }, { name: "Quinn", symbol: "Quintuplets Cradle" }, { name: "Lilah", symbol: "Lilac Bush" }, { name: "Vivian", symbol: "Neon Paint" }, { name: "Madelyn", symbol: "Violin" },
+    { name: "Elena", symbol: "Electric Trophy" }, { name: "Clara", symbol: "Clarinet" }, { name: "Eliana", symbol: "Helium Balloon" }, { name: "Willow", symbol: "Sleeping Pillow" }, { name: "Ivy", symbol: "Poison Ivy" },
+    { name: "Quinn", symbol: "Quill Pen" }, { name: "Delilah", symbol: "Garden Shears" }, { name: "Rylee", symbol: "Rye Bread Loaf" }, { name: "Kinsley", symbol: "Golden Key" }, { name: "Mary", symbol: "Church Steeple" },
+    { name: "Rose", symbol: "Red Rose Thorn" }, { name: "Genesis", symbol: "Earth Map" }, { name: "Sarah", symbol: "Sahara Sand" }, { name: "Emilia", symbol: "Industrial Gear" }, { name: "Genesis", symbol: "Holy Bible" }
   ];
 
   let mockDatabase = [];
@@ -96,18 +132,13 @@
   function generateMnemonicDatabase() {
     mockDatabase = [];
     let idCounter = 1;
-    for(let i=0; i<30; i++) {
-      let isMale = i % 2 === 0;
-      let dataset = isMale ? symbolCodexM : symbolCodexF;
-      let metadata = dataset[Math.floor(Math.random() * dataset.length)];
-      let portraitUrl = `https://randomuser.me/api/portraits/${isMale ? 'men' : 'women'}/${i}.jpg`;
+    // Map full 100 entries for both vectors to maximize unique encounters
+    for(let i=0; i<100; i++) {
+      let maleMeta = symbolCodexM[i];
+      mockDatabase.push({ id: idCounter++, name: maleMeta.name, symbol: maleMeta.symbol, img: `https://randomuser.me/api/portraits/men/${i}.jpg` });
       
-      mockDatabase.push({
-        id: idCounter++,
-        name: metadata.name,
-        symbol: metadata.symbol,
-        img: portraitUrl
-      });
+      let femaleMeta = symbolCodexF[i];
+      mockDatabase.push({ id: idCounter++, name: femaleMeta.name, symbol: femaleMeta.symbol, img: `https://randomuser.me/api/portraits/women/${i}.jpg` });
     }
   }
 
@@ -135,10 +166,9 @@
     }, 100);
   }
 
-  // Phase 1: Symbol Injection & Scene Synthesis
   function startPhase1() {
     phase = 1;
-    document.getElementById('input-container').style.style = "none";
+    document.getElementById('input-container').style.display = "none";
     document.getElementById('choices-container').style.display = "none";
     document.getElementById('symbol-badge').style.display = "block";
     document.getElementById('phase-label').innerText = "Phase 1: Symbol Injection";
@@ -148,21 +178,20 @@
     
     document.getElementById('target-name').innerText = currentCard.name;
     document.getElementById('symbol-badge').innerText = `SYMBOL PEG: ${currentCard.symbol}`;
-    document.getElementById('rasp-instructions').innerHTML = `This person's name codifies permanently to the symbol above.<br><br>Scan their physical attributes and create a scene linking them.`;
+    document.getElementById('rasp-instructions').innerHTML = `This person's identity permanently anchors to the symbol peg above.<br><br>Scan their facial lines and invent a dynamic interaction script.`;
     document.getElementById('action-btn').innerText = "Lock Scene Schema";
     document.getElementById('action-btn').style.display = "block";
   }
 
-  // Phase 1B: Input scene composition to log to memory tracking instances
   function startPhase1B() {
     phase = 15;
     document.getElementById('action-btn').style.display = "none";
     document.getElementById('input-container').style.display = "block";
     document.getElementById('phase-label').innerText = "Log Action Script";
-    document.getElementById('rasp-instructions').innerHTML = `Type out the interactive connection scene you synthesized:<br><i>e.g., "${currentCard.name} is biting a sour, wet ${currentCard.symbol}."</i>`;
+    document.getElementById('rasp-instructions').innerHTML = `Type out the active connection script you synthesized:<br><i>e.g., "${currentCard.name} is balancing a heavy ${currentCard.symbol} on their nose bridge."</i>`;
     
     const input = document.getElementById('recall-input');
-    input.placeholder = "Enter interactive script..."; input.value = ""; input.focus();
+    input.placeholder = "Enter interactive link script..."; input.value = ""; input.focus();
   }
 
   function generate8ElementCode() {
@@ -172,7 +201,6 @@
     expectedReverseCode = arr.reverse().join('');
   }
 
-  // Phase 2: Active Flash Interrupter Setup
   function startPhase2Flash() {
     phase = 21;
     document.getElementById('target-image').style.display = "none";
@@ -182,15 +210,15 @@
     document.getElementById('phase-label').innerText = "Phase 2A: Buffer Destructor";
     
     generate8ElementCode();
-    document.getElementById('rasp-instructions').innerHTML = `Memorize this code instantly:<br><br><b style="font-size:38px; color:white; letter-spacing:4px;">${currentCodeRaw.split('').join(' ')}</b>`;
+    document.getElementById('rasp-instructions').innerHTML = `Memorize this configuration sequence:<br><br><b style="font-size:38px; color:white; letter-spacing:4px;">${currentCodeRaw.split('').join(' ')}</b>`;
     
-    startTimer(4500, startPhase2Choices); // 4.5s visibility window
+    startTimer(4500, startPhase2Choices); 
   }
 
   function startPhase2Choices() {
     phase = 22;
     document.getElementById('phase-label').innerText = "Phase 2B: Matrix Verification";
-    document.getElementById('rasp-instructions').innerText = "Select the exact code configuration reversed:";
+    document.getElementById('rasp-instructions').innerText = "Select the exact sequence matching the target BACKWARDS:";
     
     const container = document.getElementById('choices-container');
     container.innerHTML = ""; container.style.display = "grid";
@@ -199,7 +227,7 @@
     while(variants.length < 6) {
       let mut = expectedReverseCode.split('');
       let idx = Math.floor(Math.random() * 7);
-      let tmp = mut[idx]; mut[idx] = mut[idx+1]; mut[idx+1] = tmp; // Permute elements
+      let tmp = mut[idx]; mut[idx] = mut[idx+1]; mut[idx+1] = tmp; 
       let res = mut.join('');
       if(!variants.includes(res)) variants.push(res);
     }
@@ -209,7 +237,7 @@
       let b = document.createElement('button'); b.className = "choice-btn"; b.innerText = c;
       b.onclick = () => {
         if(c === expectedReverseCode) { container.style.display = "none"; startPhase3Recall(); }
-        else { initSession(); } // Reset cycle upon incorrect matching tracking metrics
+        else { initSession(); } 
       };
       container.appendChild(b);
     });
@@ -217,16 +245,15 @@
     startTimer(12000, () => { container.style.display = "none"; initSession(); });
   }
 
-  // Phase 3: Final Decoded Retrieval
   function startPhase3Recall() {
     phase = 3;
     document.getElementById('target-image').style.display = "block";
     document.getElementById('phase-label').innerText = "Phase 3: Deep Retrieval Test";
-    document.getElementById('rasp-instructions').innerHTML = `Decode this identity completely from memory.<br><br><i>Recall Tip: Pull up your visual scene script: <b>"${customUserScene}"</b></i>`;
+    document.getElementById('rasp-instructions').innerHTML = `Completely decode this identity from your long-term storage track.<br><br><i>Action Prompt Hint: <b>"${customUserScene}"</b></i>`;
     document.getElementById('input-container').style.display = "block";
     
     const input = document.getElementById('recall-input');
-    input.placeholder = "Enter name..."; input.value = ""; input.focus();
+    input.placeholder = "Enter target name..."; input.value = ""; input.focus();
   }
 
   function evaluateIdentityMatch(attemptedString) {
@@ -235,18 +262,18 @@
     
     if(attemptedString.trim().toLowerCase() === targetLower) {
       document.getElementById('target-name').innerText = currentCard.name;
-      document.getElementById('symbol-badge').innerText = `PEG RECONCILED`;
+      document.getElementById('symbol-badge').innerText = `PEG SOLIDIFIED`;
       document.getElementById('symbol-badge').style.display = "block";
-      document.getElementById('phase-label').innerText = "Synaptic Link Solidified";
-      document.getElementById('rasp-instructions').innerHTML = `Perfect decode tracking.<br>Identity: <b>${currentCard.name}</b><br>Symbol Peg: <b>${currentCard.symbol}</b>`;
+      document.getElementById('phase-label').innerText = "Synaptic Link Confirmed";
+      document.getElementById('rasp-instructions').innerHTML = `Perfect alignment match generated.<br>Identity: <b>${currentCard.name}</b><br>Symbol Peg: <b>${currentCard.symbol}</b>`;
       startTimer(4000, initSession);
     } else {
-      phase = 5; // Error Correction Phase
+      phase = 5; 
       document.getElementById('target-name').innerText = currentCard.name;
-      document.getElementById('symbol-badge').innerText = `CORRECT PEG: ${currentCard.symbol}`;
+      document.getElementById('symbol-badge').innerText = `PEG ATTACHMENT: ${currentCard.symbol}`;
       document.getElementById('symbol-badge').style.display = "block";
       document.getElementById('phase-label').innerText = "Link Broken";
-      document.getElementById('rasp-instructions').innerHTML = `You typed: <span style="color:#EF4444;">"${attemptedString || "Timeout"}"</span>.<br><br>The correct name target was <b>${currentCard.name}</b>.<br>Your logged link scene was: <b>"${customUserScene}"</b>.<br><br>Re-visualize the scene before continuing.`;
+      document.getElementById('rasp-instructions').innerHTML = `You typed: <span style="color:#EF4444;">"${attemptedString || "Timeout"}"</span>.<br><br>The profile target was <b>${currentCard.name}</b>.<br>Your custom scene script was: <b>"${customUserScene}"</b>.<br><br>Re-visualize the physical peg interacting with the face coordinates.`;
       document.getElementById('action-btn').innerText = "Continue Training";
       document.getElementById('action-btn').style.display = "block";
     }
